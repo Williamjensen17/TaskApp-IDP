@@ -1,0 +1,171 @@
+﻿@page
+@model KeycloakTasks.Pages.IndexModel
+@{
+    ViewData["Title"] = "Tasks";
+
+    var greetingName = string.IsNullOrWhiteSpace(Model.DisplayName) ? "there" : Model.DisplayName;
+
+    var emptyTitle = Model.Filter switch
+    {
+        TaskFilter.Completed => "Nothing completed yet",
+        TaskFilter.Active => "All caught up",
+        _ => "Your list is clear"
+    };
+
+    var emptyText = Model.Filter switch
+    {
+        TaskFilter.Completed => "Tick something off and it will show up here.",
+        TaskFilter.Active => "Every task is done. Add another one when you are ready.",
+        _ => "Add your first task above and start checking things off."
+    };
+}
+
+<section class="tasks-page">
+    <header class="tasks-hero">
+        <div>
+            <p class="task-eyebrow">Your taskboard</p>
+            <h1>Hello, @greetingName</h1>
+            <p class="tasks-subtitle">Keep the day moving — one small task at a time.</p>
+        </div>
+
+        <div class="task-stats" aria-label="Task summary">
+            <div class="stat-card">
+                <span class="stat-value">@Model.ActiveCount</span>
+                <span class="stat-label">Open</span>
+            </div>
+            <div class="stat-card stat-card-done">
+                <span class="stat-value">@Model.CompletedCount</span>
+                <span class="stat-label">Done</span>
+            </div>
+        </div>
+    </header>
+
+    <form method="post" asp-page-handler="Add" class="add-task">
+        <input type="hidden" name="filter" value="@Model.Filter" />
+        <div class="add-task-row">
+            <label class="visually-hidden" asp-for="NewTaskTitle">New task</label>
+            <input asp-for="NewTaskTitle"
+                   class="form-control form-control-lg"
+                   placeholder="What needs doing?"
+                   maxlength="200"
+                   required
+                   autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-lg">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+                    <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                Add task
+            </button>
+        </div>
+        <span asp-validation-for="NewTaskTitle" class="field-error"></span>
+    </form>
+
+    <nav class="task-filters" aria-label="Filter tasks">
+        <a class="filter-pill @(Model.Filter == TaskFilter.All ? "is-active" : "")"
+           asp-page="/Index" asp-route-filter="All">
+            All <span class="filter-count">@Model.TotalCount</span>
+        </a>
+        <a class="filter-pill @(Model.Filter == TaskFilter.Active ? "is-active" : "")"
+           asp-page="/Index" asp-route-filter="Active">
+            Open <span class="filter-count">@Model.ActiveCount</span>
+        </a>
+        <a class="filter-pill @(Model.Filter == TaskFilter.Completed ? "is-active" : "")"
+           asp-page="/Index" asp-route-filter="Completed">
+            Done <span class="filter-count">@Model.CompletedCount</span>
+        </a>
+    </nav>
+
+    @if (Model.Tasks.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon" aria-hidden="true">✓</div>
+            <h2>@emptyTitle</h2>
+            <p>@emptyText</p>
+        </div>
+    }
+    else
+    {
+        <ul class="task-list">
+            @foreach (var task in Model.Tasks)
+            {
+                <li class="task-item @(task.IsDone ? "is-done" : "") @(Model.EditId == task.Id ? "is-editing" : "")">
+                    @if (Model.EditId == task.Id)
+                    {
+                        <form method="post" asp-page-handler="Edit" class="task-edit-form">
+                            <input type="hidden" name="id" value="@task.Id" />
+                            <input type="hidden" name="filter" value="@Model.Filter" />
+                            <div class="task-edit-fields">
+                                <label class="visually-hidden" for="edit-@task.Id">Task title</label>
+                                <input id="edit-@task.Id"
+                                       name="EditTitle"
+                                       value="@(Model.EditTitle ?? task.Title)"
+                                       class="form-control"
+                                       maxlength="200"
+                                       autocomplete="off"
+                                       autofocus />
+                                <span asp-validation-for="EditTitle" class="field-error"></span>
+                            </div>
+                            <div class="task-edit-actions">
+                                <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                                <a class="btn btn-light btn-sm"
+                                   asp-page="/Index" asp-route-filter="@Model.Filter">Cancel</a>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <form method="post" asp-page-handler="Toggle" class="task-check-form">
+                            <input type="hidden" name="id" value="@task.Id" />
+                            <input type="hidden" name="filter" value="@Model.Filter" />
+                            <button type="submit"
+                                    class="task-check"
+                                    aria-label="@(task.IsDone ? "Mark as open" : "Mark as done")"
+                                    title="@(task.IsDone ? "Mark as open" : "Mark as done")">
+                                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                    <path d="M3.5 8.5l3 3 6-7"
+                                          stroke="currentColor"
+                                          stroke-width="2"
+                                          stroke-linecap="round"
+                                          stroke-linejoin="round" />
+                                </svg>
+                            </button>
+                        </form>
+
+                        <div class="task-content">
+                            <span class="task-title">@task.Title</span>
+                            <span class="task-meta">Added @task.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</span>
+                        </div>
+
+                        <div class="task-actions">
+                            <a class="task-action"
+                               asp-page="/Index"
+                               asp-route-filter="@Model.Filter"
+                               asp-route-editId="@task.Id">Edit</a>
+                            <form method="post" asp-page-handler="Delete">
+                                <input type="hidden" name="id" value="@task.Id" />
+                                <input type="hidden" name="filter" value="@Model.Filter" />
+                                <button type="submit" class="task-action task-action-danger">Delete</button>
+                            </form>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+
+        @if (Model.CompletedCount > 0)
+        {
+            <div class="task-footer">
+                <form method="post" asp-page-handler="ClearCompleted">
+                    <input type="hidden" name="filter" value="@Model.Filter" />
+                    <button type="submit" class="clear-completed">
+                        Clear completed (@Model.CompletedCount)
+                    </button>
+                </form>
+            </div>
+        }
+    }
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

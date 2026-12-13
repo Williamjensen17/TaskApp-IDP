@@ -1,0 +1,101 @@
+﻿@{
+    var displayName = User.Identity?.Name;
+    var initial = string.IsNullOrWhiteSpace(displayName)
+        ? "?"
+        : displayName[..1].ToUpperInvariant();
+    var title = ViewData["Title"] as string ?? "Tasks";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4f46e5" />
+    <title>@title - Keycloak Tasks</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Keycloak.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm app-navbar">
+            <div class="container">
+                <a class="navbar-brand app-brand" asp-page="/Index">
+                    <span class="app-brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+                            <path d="M3.5 8.5l3 3 6-7"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round" />
+                        </svg>
+                    </span>
+                    <span>Keycloak Tasks</span>
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#appNav"
+                        aria-controls="appNav"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="appNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link app-nav-link" asp-page="/Index">Tasks</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link app-nav-link" asp-page="/Privacy">Privacy</a>
+                        </li>
+                    </ul>
+
+                    <ul class="navbar-nav align-items-sm-center">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <span class="app-user">
+                                    <span class="app-avatar" aria-hidden="true">@initial</span>
+                                    <span class="app-user-name">@displayName</span>
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link app-nav-link" href="/logout">Sign out</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-primary btn-sm app-signin" href="/login">Sign in</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="app-main">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span>&copy; @DateTime.Now.Year Keycloak Tasks</span>
+            <a asp-page="/Privacy">Privacy</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

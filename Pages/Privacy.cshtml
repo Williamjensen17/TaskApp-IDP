@@ -1,0 +1,22 @@
+﻿@page
+@model PrivacyModel
+@{
+    ViewData["Title"] = "Privacy";
+}
+
+<section class="page-card">
+    <p class="page-eyebrow">Privacy</p>
+    <h1>@ViewData["Title"]</h1>
+    <p>
+        This app stores your task list in a local SQLite database. Each task is linked to the
+        user identifier from your Keycloak session, so people only see their own tasks.
+    </p>
+    <p>
+        Sign-in is handled by Keycloak. This app never sees or stores your password; it only
+        receives the identity claims needed to create a local session cookie.
+    </p>
+    <p class="text-muted small mb-0">
+        This is a demo application. Replace this page with your own privacy policy before
+        using it in production.
+    </p>
+</section>

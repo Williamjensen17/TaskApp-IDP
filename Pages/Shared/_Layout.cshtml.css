@@ -1,0 +1,116 @@
+﻿header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.app-navbar {
+    padding: 0.7rem 0;
+    background: rgba(255, 255, 255, 0.86);
+    border-bottom: 1px solid var(--app-line);
+    backdrop-filter: blur(14px);
+}
+
+.app-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--app-ink);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.app-brand:hover {
+    color: var(--app-ink);
+}
+
+.app-brand-mark {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    color: #fff;
+    background: linear-gradient(135deg, #6366f1, #4338ca);
+    border-radius: 10px;
+    box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
+}
+
+.app-nav-link {
+    padding: 0.45rem 0.8rem;
+    color: var(--app-muted);
+    font-weight: 600;
+    border-radius: 999px;
+}
+
+.app-nav-link:hover {
+    color: var(--app-ink);
+    background: var(--app-bg);
+}
+
+.app-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.25rem 0.75rem 0.25rem 0.3rem;
+    margin-right: 0.25rem;
+    background: var(--app-bg);
+    border-radius: 999px;
+}
+
+.app-avatar {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+    border-radius: 50%;
+}
+
+.app-user-name {
+    max-width: 220px;
+    overflow: hidden;
+    color: var(--app-muted);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-signin {
+    padding-right: 1rem;
+    padding-left: 1rem;
+    border-radius: 999px;
+}
+
+.app-main {
+    padding: 1.25rem 0 3rem;
+}
+
+.app-footer {
+    padding: 1.25rem 0;
+    color: var(--app-muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--app-line);
+}
+
+.app-footer a {
+    color: var(--app-muted);
+    font-weight: 600;
+}
+
+.app-footer a:hover {
+    color: var(--app-primary);
+}
+
+@media (max-width: 575.98px) {
+    .app-user {
+        margin: 0.4rem 0;
+    }
+
+    .app-signin {
+        margin-top: 0.4rem;
+    }
+}
